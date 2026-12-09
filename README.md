@@ -1,6 +1,6 @@
 # UrbanNest: finding the customers who drive revenue (RFM segmentation in BigQuery)
 
-**Deakin University · MIS784 Marketing Analytics · Trimester 2, 2026 · Individual project (Assessments 1 and 2)**
+
 
 ## About the company
 UrbanNest is a fast-growing **omnichannel retailer** selling curated lifestyle products, home décor, personal wellness items and everyday essentials. Customers shop through an **online store, a network of metropolitan stores, or a mix of both**. The business runs a **four-tier loyalty program** (Bronze, Silver, Gold, Platinum), seasonal promotions, personalised email marketing and three online fulfilment options (Standard Delivery, Express Delivery, Click & Collect).
