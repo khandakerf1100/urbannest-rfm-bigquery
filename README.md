@@ -1,98 +1,161 @@
-# UrbanNest: which customers drive revenue? (RFM segmentation in BigQuery SQL)
+# UrbanNest: finding the customers who drive revenue (RFM segmentation in BigQuery)
 
-**Deakin MIS784 Marketing Analytics · Trimester 2, 2026 · Individual project**
-**Tools:** Google BigQuery (SQL) · Excel
+**Deakin University · MIS784 Marketing Analytics · Trimester 2, 2026 · Individual project (Assessments 1 and 2)**
 
-**In one line:** I scored 2,860 customers on Recency, Frequency and Monetary value in SQL and found that **46% of customers earn 69% of revenue**, that loyalty comes from **visiting more often, not spending more per visit**, and that the **most-used delivery option has the lowest satisfaction**.
+## About the company
+UrbanNest is a fast-growing **omnichannel retailer** selling curated lifestyle products, home décor, personal wellness items and everyday essentials. Customers shop through an **online store, a network of metropolitan stores, or a mix of both**. The business runs a **four-tier loyalty program** (Bronze, Silver, Gold, Platinum), seasonal promotions, personalised email marketing and three online fulfilment options (Standard Delivery, Express Delivery, Click & Collect).
 
+> UrbanNest is the case-study company set by the unit. The customer and transaction data was supplied by Deakin for the assessment, so it isn't published here.
+
+**The data:** 2,860 customers and 23,750 transactions from 2025, linked by `ClientID`.
+
+## The problem
+UrbanNest faces growing competition in lifestyle retail and hired me as a marketing data analyst. The leadership team asked:
+
+1. Which **product category** performed best in 2025?
+2. Who are the **highest-value customers**, based on Recency, Frequency and Monetary (RFM) value?
+3. How do **age, loyalty tier, promotion responsiveness, email engagement and shopping channel** affect spending and satisfaction?
+4. What should **marketing and operations** do next?
+
+## How I solved it
+1. **Loaded both datasets into Google BigQuery** and checked for nulls and outliers before any analysis.
+2. **Measured category performance:** distinct customers, transactions and average satisfaction per category.
+3. **Built RFM scores in SQL.** Recency (days since last purchase), Frequency (number of purchases) and Monetary (total net sales), each split into quintiles with `NTILE(5)` and combined into an RFM code (for example 5-5-4).
+4. **Turned the scores into segments.** In Assessment 1 these were four loyalty groups (Top, Growing, Standard, At-Risk). In Assessment 2 they were five value segments (Champions, Loyal Customers, Potential Loyalists, At Risk, Lost) based on the total RFM score.
+5. **Joined customers to transactions** to compare loyalty tiers, age groups, promotion and email engagement, channels, stores and fulfilment methods on spend, frequency and satisfaction.
+6. **Wrote two reports for leadership** with findings and recommendations.
+
+## What the analysis found
+
+### 1. Home Essentials is the top category
+Home Essentials led on both reach and volume: **2,505 customers and 7,332 transactions**. Satisfaction was almost the same across categories (3.59 to 3.61), so category alone doesn't explain how happy customers are.
+
+![Category performance in BigQuery](images/results/a1-result-05.png)
+
+### 2. 46% of customers bring in 69% of revenue
 ![Champions and Loyal customers: 46% of customers, 69% of revenue](images/rfm-segments.png)
 
-## The business problem
-UrbanNest is an omnichannel retailer (online and physical stores). Leadership wanted to know:
-- **Which customers matter most** for revenue?
-- How do **age, loyalty tier, promotions, email engagement and shopping channel** shape spending and satisfaction?
-- What should marketing and operations **do differently**?
+![RFM segment summary in BigQuery](images/results/a2-result-06.png)
 
-## My role
-Individual project. I wrote all of the SQL, ran the analysis in Google BigQuery, built the tables and wrote the report and recommendations.
+**Champions (613) and Loyal Customers (702) are 46% of customers but bring in about $2.35M, roughly 69% of 2025 revenue.** At Risk and Lost customers (817 people, 29%) bring in only 12%.
 
-## Approach
-1. **Checked data quality first:** nulls in key columns and outliers (using `APPROX_QUANTILES` on sales, shipping fees and discounts).
-2. **Joined 23,750 transactions to 2,860 customers** on `ClientID`.
-3. **RFM scoring with window functions.** Each customer got a 1 to 5 score for Recency, Frequency and Monetary value using `NTILE(5)`. The total score (3 to 15) placed them in one of five segments: Champions, Loyal Customers, Potential Loyalists, At Risk and Lost.
-4. **Compared groups on what they actually do,** not just their labels: loyalty tier, promotion responsiveness, email engagement, channel and fulfilment method, measured on spend, frequency and satisfaction.
+### 3. The biggest group is the least satisfied
+In Assessment 1, the RFM loyalty groups showed satisfaction rising step by step with value: **1,144 At-Risk customers**, the largest group, had the lowest satisfaction (3.49), while **163 Top Customers** scored 3.71.
 
-```sql
--- Score every customer 1-5 on Recency, Frequency and Monetary value
-WITH rfm_scores AS (
-  SELECT ClientID,
-         DATE_DIFF(CURRENT_DATE(), MAX(PurchaseDate), DAY) AS recency,
-         COUNT(DISTINCT TransactionID)                      AS frequency,
-         SUM(NetSales)                                      AS monetary
-  FROM `project.dataset.Transaction`
-  GROUP BY ClientID
-),
-rfm_quintiles AS (
-  SELECT ClientID, monetary,
-         NTILE(5) OVER (ORDER BY recency DESC)  AS r,
-         NTILE(5) OVER (ORDER BY frequency ASC) AS f,
-         NTILE(5) OVER (ORDER BY monetary ASC)  AS m
-  FROM rfm_scores
-)
-SELECT ClientID, r + f + m AS rfm_total,
-       CASE WHEN r + f + m >= 13            THEN 'Champions'
-            WHEN r + f + m BETWEEN 10 AND 12 THEN 'Loyal Customers'
-            WHEN r + f + m BETWEEN 7 AND 9   THEN 'Potential Loyalists'
-            WHEN r + f + m BETWEEN 4 AND 6   THEN 'At Risk'
-            ELSE 'Lost' END                  AS rfm_segment
-FROM rfm_quintiles;
-```
+![Loyalty groups and satisfaction in BigQuery](images/results/a1-result-12.png)
 
-## Key findings
-
-### 1. A small group drives most of the revenue
-| Segment | Customers | Share of customers | Avg total spend | Share of revenue |
-|---|---|---|---|---|
-| Champions | 613 | 21% | $2,237 | **40%** |
-| Loyal Customers | 702 | 25% | $1,393 | **29%** |
-| Potential Loyalists | 728 | 25% | $886 | 19% |
-| At Risk | 602 | 21% | $571 | 10% |
-| Lost | 215 | 8% | $284 | 2% |
-
-**Champions and Loyal Customers are 46% of customers but bring in about $2.35M, 69% of 2025 revenue.** At Risk and Lost customers are 29% of the base but only 12% of revenue.
-
-### 2. Loyalty is about how often people come back, not how much they spend each time
+### 4. Loyalty is about how often people come back, not basket size
 ![Loyalty tiers: frequency vs spend per visit](images/loyalty-frequency.png)
 
-Platinum customers spend **3.5x more in total** than Bronze ($2,361 vs $681), but almost exactly the same **per visit** ($145 vs $141). The difference is frequency: **16.2 vs 4.8 transactions**. Satisfaction also rises with tier (3.41 → 3.77).
+Platinum customers spend **$2,361** on average against **$681** for Bronze, but almost the same **per visit** ($145 vs $141). The difference is frequency: **16.2 vs 4.8 transactions**.
 
-### 3. Promotions drive visits, not happiness
-- Highly promotion-responsive customers used a promotion in **55%** of purchases (vs 20% for low), and bought more often (9.1 vs 7.2 transactions).
-- They are about 38% of customers but **41% of revenue**.
-- **698 customers with high promotion AND high email engagement** generated about **$958K, 28% of revenue**.
-- But satisfaction was the same at every level (3.57 to 3.60). Promotions bring people back. They don't make them happier.
+![Loyalty tier results in BigQuery](images/results/a2-result-08.png)
 
-### 4. The most-used delivery option is the least liked
+### 5. Promotions drive visits, not satisfaction
+Highly promotion-responsive customers used a promotion in **54.7%** of purchases (vs 20.0% for low), bought more often (9.1 vs 7.2 transactions) and produced **41% of revenue** from about 38% of customers. The **698 customers with high promotion and high email engagement** generated about **$958K, 28% of revenue**. Satisfaction, though, barely moved (3.57 to 3.60).
+
+### 6. The most-used delivery option is the least liked
 ![Fulfilment method vs satisfaction](images/fulfilment-satisfaction.png)
 
-Online brings in **57% of revenue** but has the **lowest satisfaction** of any channel (3.55 vs 3.64 in store). The cause is **Standard Delivery**: it handles 56% of online orders and scores lowest (3.52). Express Delivery scores highest (3.63) and has the biggest average order ($151).
+Online brings in **57% of revenue** but has the lowest satisfaction of any channel (3.55 vs 3.64 in store). **Standard Delivery** handles 56% of online orders and scores lowest (3.52). Express Delivery scores highest (3.63) with the biggest average order ($150.77).
+
+![Fulfilment results in BigQuery](images/results/a2-result-13.png)
 
 ## Recommendations
-1. **Fix the online delivery experience.** Promote Express Delivery at checkout and in emails, and find out why Standard Delivery disappoints (speed, delivery updates). It touches the most customers, so it has the biggest impact.
-2. **Grow Potential Loyalists into Loyal customers.** They are the largest segment (728 customers, $886 average spend vs $2,237 for Champions). Use the email and promotion data UrbanNest already has to find the ones whose engagement is rising, and target them with personalised offers that encourage **more frequent visits**, since frequency is what separates the tiers.
+1. **Close the online delivery gap.** Promote Express Delivery at checkout and in emails, and fix what's letting Standard Delivery down (speed, delivery updates).
+2. **Grow Potential Loyalists.** They are the largest segment (728 customers, $886 average spend vs $2,237 for Champions). Use email and promotion engagement to pick out the ones who are warming up, and encourage **more frequent visits**.
+3. **Win back At-Risk customers** with personalised offers, service check-ins and feedback surveys, rather than treating them as lost.
 
-## Files
-| File | What's in it |
+## Tools
+| Tool | Used for |
 |---|---|
-| [sql/01_category_and_rfm_segments.sql](sql/01_category_and_rfm_segments.sql) | Assessment 1: category performance, RFM scores and codes, loyalty groups |
-| [sql/02_customer_behaviour.sql](sql/02_customer_behaviour.sql) | Assessment 2: data checks, RFM segments, loyalty and age, promotions and email, channel and fulfilment |
-| [report/UrbanNest_A1_Report.pdf](report/UrbanNest_A1_Report.pdf) | Assessment 1 report: top categories, RFM codes and loyalty groups |
-| [report/UrbanNest_A2_Report.pdf](report/UrbanNest_A2_Report.pdf) | Assessment 2 report: segments, loyalty, engagement, channels and recommendations |
-| [images/](images/) | Charts made from the BigQuery results |
+| **Google BigQuery (SQL)** | All data checks, joins and analysis: CTEs, window functions (`NTILE`, `ROW_NUMBER`), `CASE` segmentation, `APPROX_QUANTILES` |
+| **Excel** | Checking outputs and building report tables |
+| **Python (matplotlib)** | The summary charts on this page, drawn from the BigQuery results |
 
-The course datasets (customers and transactions) were provided by the unit, so they are not included.
+## The code
+Every query is in this repository exactly as I wrote and submitted it.
+
+- **[Assessment 1 walkthrough](analysis/assessment-1-queries.md):** each question, my query and the BigQuery result
+- **[Assessment 2 walkthrough](analysis/assessment-2-queries.md):** data checks, RFM segments, then the three analysis questions
+- Plain SQL files: [sql/01_category_and_rfm_segments.sql](sql/01_category_and_rfm_segments.sql) and [sql/02_customer_behaviour.sql](sql/02_customer_behaviour.sql)
+
+**RFM quintiles and RFM code (Assessment 1):**
+```sql
+WITH RFM_SCORE AS (
+SELECT
+ClientID,
+DATE_DIFF(CURRENT_DATE(), MAX(PurchaseDate), DAY) AS RECENCY_SCR,
+COUNT(DISTINCT PurchaseDate) AS FREQUENCY_SCR,
+SUM(NetSales) AS MONETARY_SCR
+FROM `assignment-1-mkt-analysis.ASS1MKTANALYSIS.URBANNET_TRANSACTIONS`
+GROUP BY ClientID),
+RFM_QUIN AS (
+SELECT
+ClientID,
+NTILE(5) OVER (ORDER BY RECENCY_SCR DESC) AS R_score,
+NTILE(5) OVER (ORDER BY FREQUENCY_SCR ASC) AS F_score,
+NTILE(5) OVER (ORDER BY MONETARY_SCR ASC) AS M_score
+FROM RFM_SCORE)
+SELECT
+ClientID,
+R_score,
+F_score,
+M_score,
+CONCAT(R_score, F_score, M_score) AS RFM_CODE
+FROM RFM_QUIN
+ORDER BY RFM_code DESC;
+```
+
+**RFM value segments (Assessment 2):**
+```sql
+WITH rfm_scores AS (
+SELECT
+ClientID,
+DATE_DIFF(CURRENT_DATE(), MAX(PurchaseDate), DAY) AS recency_score,
+COUNT(DISTINCT TransactionID) AS frequency_score,
+SUM(NetSales) AS monetary_score
+FROM `key-affinity-507705-j7.assignment2.Transaction`
+GROUP BY ClientID
+),
+rfm_quintiles AS (
+SELECT
+ClientID,
+recency_score,
+frequency_score,
+monetary_score,
+NTILE(5) OVER (ORDER BY recency_score DESC) AS recency_quintile,
+NTILE(5) OVER (ORDER BY frequency_score ASC) AS frequency_quintile,
+NTILE(5) OVER (ORDER BY monetary_score ASC) AS monetary_quintile
+FROM rfm_scores
+),
+rfm_segments AS (
+SELECT
+ClientID,
+recency_score,
+frequency_score,
+monetary_score,
+CONCAT(recency_quintile, frequency_quintile, monetary_quintile) AS rfm_cell,
+(recency_quintile + frequency_quintile + monetary_quintile) AS rfm_total,
+CASE
+WHEN (recency_quintile + frequency_quintile + monetary_quintile) >= 13 THEN 'Champions'
+WHEN (recency_quintile + frequency_quintile + monetary_quintile) BETWEEN 10 AND 12 THEN 'Loyal Customers'
+WHEN (recency_quintile + frequency_quintile + monetary_quintile) BETWEEN 7 AND 9 THEN 'Potential Loyalists'
+WHEN (recency_quintile + frequency_quintile + monetary_quintile) BETWEEN 4 AND 6 THEN 'At Risk'
+ELSE 'Lost'
+END AS rfm_segment
+FROM rfm_quintiles
+)
+SELECT *
+FROM rfm_segments
+ORDER BY rfm_total DESC;
+```
+
+## Reports
+- [Assessment 1 report (PDF)](report/UrbanNest_A1_Report.pdf): top category, RFM codes and loyalty groups
+- [Assessment 2 report (PDF)](report/UrbanNest_A2_Report.pdf): segments, loyalty, engagement, channels and recommendations
 
 ## What I learned
-- **Window functions** (`NTILE`, `OVER`) make segmentation simple and repeatable in SQL.
-- **Check labels against behaviour.** "Promotion responsive" really did mean more promotion use, but not higher satisfaction, so a label alone could mislead.
-- **Revenue and satisfaction don't always move together.** The biggest channel can still be the weakest experience.
+- Window functions make segmentation **repeatable**: one query scores every customer.
+- **Check labels against behaviour.** "Promotion responsive" really did mean more promotion use, but not higher satisfaction.
+- **Revenue and satisfaction don't always move together.** The biggest channel can still give the weakest experience.

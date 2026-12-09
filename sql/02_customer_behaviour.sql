@@ -1,5 +1,5 @@
 -- UrbanNest: customer behaviour by age, loyalty, promotions, email and channel (Assessment 2)
--- Google BigQuery Standard SQL. Written by Kh. Fahim Faisal (Deakin MIS784).
+-- Google BigQuery. Queries as submitted for Deakin MIS784.
 
 -- UrbanNest Customer Transaction Analysis
 
