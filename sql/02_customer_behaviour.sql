@@ -1,5 +1,5 @@
 -- UrbanNest Analysis 2: Customer Behaviour & Loyalty Drivers
--- Google BigQuery. Deakin MIS784 academic project.
+-- Google BigQuery. Academic project.
 
 -- Checking for Null values
 
