@@ -1,3 +1,5 @@
+<img src="images/urbannest-logo.png" alt="UrbanNest" height="60">
+
 # UrbanNest: customer value and behaviour analysis in BigQuery
 
 > 🎓 **Academic project** · Deakin University · **MIS784 Marketing Analytics** · Trimester 2, 2026 · Individual work
@@ -14,7 +16,7 @@ UrbanNest is a fast-growing **omnichannel retailer** selling curated lifestyle p
 
 UrbanNest faces growing competition in lifestyle retail, and in both analyses I act as its **marketing data analyst**, answering questions from the leadership team.
 
-> UrbanNest is the case-study company set by the unit. The customer and transaction data (2,860 customers, 23,750 transactions in 2025) was supplied by Deakin for the unit, so it isn't published here.
+> UrbanNest is the case-study company set by the unit. The customer and transaction data (2,860 customers, 23,750 transactions in 2025) was supplied by Deakin for the unit, so it isn't published here. The logo is used for illustration only; this project is not affiliated with or endorsed by any real company named UrbanNest.
 
 ---
 
