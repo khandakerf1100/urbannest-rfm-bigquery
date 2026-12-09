@@ -1,9 +1,5 @@
--- UrbanNest: customer behaviour by age, loyalty, promotions, email and channel (Assessment 2)
--- Google BigQuery. Queries as submitted for Deakin MIS784.
-
--- UrbanNest Customer Transaction Analysis
-
--- MIS784 – Marketing Analytics, Trimester 2 2026 – Assessment Task 2 (Report)
+-- UrbanNest Analysis 2: Customer Behaviour & Loyalty Drivers
+-- Google BigQuery. Deakin MIS784 academic project.
 
 -- Checking for Null values
 

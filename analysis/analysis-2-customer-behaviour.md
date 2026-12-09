@@ -1,6 +1,6 @@
-# Assessment 2: customer behaviour, engagement and channels
+# Analysis 2: Customer Behaviour & Loyalty Drivers
 
-Every query below is copied from my submitted query file, followed by the result it returned in BigQuery.
+Every query below is exactly as I wrote it, followed by the result it returned in BigQuery.
 
 ### Checking for Null values
 

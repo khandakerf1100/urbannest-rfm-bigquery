@@ -1,6 +1,6 @@
-# Assessment 1: category performance and RFM segmentation
+# Analysis 1: Category & RFM Segmentation
 
-Every query below is copied from my submitted query file, followed by the result it returned in BigQuery.
+Every query below is exactly as I wrote it, followed by the result it returned in BigQuery.
 
 Introduction: This report examines UrbanNest's 2025 customer and transaction data to identify the most successful product categories, segment customers by value using RFM analysis, and uncover an original insight that connects loyalty tier to satisfaction.
 

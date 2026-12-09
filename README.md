@@ -1,24 +1,24 @@
 # UrbanNest: customer value and behaviour analysis in BigQuery
 
 > 🎓 **Academic project** · Deakin University · **MIS784 Marketing Analytics** · Trimester 2, 2026 · Individual work
-> Two connected assignments on the same retailer: **Assignment 1** finds the most valuable customers with RFM segmentation, and **Assignment 2** explains what drives their spending and satisfaction.
+> Two connected analyses of the same retailer: **Analysis 1** finds the most valuable customers with RFM segmentation, and **Analysis 2** explains what drives their spending and satisfaction.
 
-| | Assignment 1 | Assignment 2 |
+| | Analysis 1: Category & RFM Segmentation | Analysis 2: Customer Behaviour & Loyalty Drivers |
 |---|---|---|
 | **Focus** | Top category and RFM segmentation | Customer behaviour, engagement and channels |
 | **Key result** | 1,144 At-Risk customers are the largest and least satisfied group | 46% of customers bring in 69% of revenue |
-| **Deliverables** | [Queries + results](analysis/assessment-1-queries.md) · [Report](report/UrbanNest_A1_Report.pdf) | [Queries + results](analysis/assessment-2-queries.md) · [Report](report/UrbanNest_A2_Report.pdf) |
+| **Deliverables** | [Queries + results](analysis/analysis-1-category-and-rfm.md) · [Report](report/Analysis-1_Category-and-RFM-Segmentation.pdf) | [Queries + results](analysis/analysis-2-customer-behaviour.md) · [Report](report/Analysis-2_Customer-Behaviour-and-Loyalty-Drivers.pdf) |
 
 ## About the company
 UrbanNest is a fast-growing **omnichannel retailer** selling curated lifestyle products, home décor, personal wellness items and everyday essentials. Customers shop through an **online store, a network of metropolitan stores, or a mix of both**. The business runs a **four-tier loyalty program** (Bronze, Silver, Gold, Platinum), seasonal promotions, personalised email marketing and three online fulfilment options (Standard Delivery, Express Delivery, Click & Collect).
 
-UrbanNest faces growing competition in lifestyle retail, and in both assignments I act as its **marketing data analyst**, answering questions from the leadership team.
+UrbanNest faces growing competition in lifestyle retail, and in both analyses I act as its **marketing data analyst**, answering questions from the leadership team.
 
-> UrbanNest is the case-study company set by the unit. The customer and transaction data (2,860 customers, 23,750 transactions in 2025) was supplied by Deakin for the assessment, so it isn't published here.
+> UrbanNest is the case-study company set by the unit. The customer and transaction data (2,860 customers, 23,750 transactions in 2025) was supplied by Deakin for the unit, so it isn't published here.
 
 ---
 
-## Assignment 1: Transaction analysis and RFM segmentation
+## Analysis 1: Category & RFM Segmentation
 
 ### The problem
 Leadership asked four questions:
@@ -107,11 +107,11 @@ GROUP BY CUST_LOYALTY_GROUP
 ORDER BY customer_count DESC;
 ```
 
-📄 [All Assignment 1 queries with results](analysis/assessment-1-queries.md) · [Assignment 1 report (PDF)](report/UrbanNest_A1_Report.pdf) · [SQL file](sql/01_category_and_rfm_segments.sql)
+📄 [All Analysis 1 queries with results](analysis/analysis-1-category-and-rfm.md) · [Analysis 1 report (PDF)](report/Analysis-1_Category-and-RFM-Segmentation.pdf) · [SQL file](sql/01_category_and_rfm_segments.sql)
 
 ---
 
-## Assignment 2: Customer behaviour, engagement and channels
+## Analysis 2: Customer Behaviour & Loyalty Drivers
 
 ### The problem
 Leadership wanted to understand how **age, loyalty tier, promotion responsiveness, email engagement and shopping channel** affect what customers buy and how satisfied they are:
@@ -194,7 +194,7 @@ FROM rfm_segments
 ORDER BY rfm_total DESC;
 ```
 
-📄 [All Assignment 2 queries with results](analysis/assessment-2-queries.md) · [Assignment 2 report (PDF)](report/UrbanNest_A2_Report.pdf) · [SQL file](sql/02_customer_behaviour.sql)
+📄 [All Analysis 2 queries with results](analysis/analysis-2-customer-behaviour.md) · [Analysis 2 report (PDF)](report/Analysis-2_Customer-Behaviour-and-Loyalty-Drivers.pdf) · [SQL file](sql/02_customer_behaviour.sql)
 
 ---
 
@@ -207,10 +207,10 @@ ORDER BY rfm_total DESC;
 
 ## Repository contents
 ```
-analysis/   each question with my query and the BigQuery result (A1, A2)
+analysis/   each question with my query and the BigQuery result
 sql/        the same queries as plain .sql files
 images/     BigQuery result screenshots and summary charts
-report/     both submitted reports (PDF)
+report/     both analysis reports (PDF)
 ```
 
 ## What I learned

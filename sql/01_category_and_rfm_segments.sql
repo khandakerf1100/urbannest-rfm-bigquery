@@ -1,5 +1,5 @@
--- UrbanNest: category performance and RFM segmentation (Assessment 1)
--- Google BigQuery. Queries as submitted for Deakin MIS784.
+-- UrbanNest Analysis 1: Category & RFM Segmentation
+-- Google BigQuery. Deakin MIS784 academic project.
 
 -- Introduction: This report examines UrbanNest's 2025 customer and transaction data to identify the most successful product categories, segment customers by value using RFM analysis, and uncover an original insight that connects loyalty tier to satisfaction.
 
